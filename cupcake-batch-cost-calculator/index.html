@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cupcake Batch Cost Calculator: price per cupcake, box and dozen</title>
+<link rel="canonical" href="https://cake-price-tools.pages.dev/cupcake-batch-cost-calculator/">
+<meta name="description" content="Free calculator for home bakers. Enter batter, frosting, cases, boxes and hours. Get the price per cupcake, per box and per dozen. No sign-up.">
+<style>
+:root{--pink:#c2185b;--light:#fce4ec;--ink:#222;--mute:#666}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#fff;color:var(--ink);line-height:1.45}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;color:var(--pink);margin:.2em 0}
+p.sub{color:var(--mute);margin-top:0}
+label{display:block;font-weight:600;margin:14px 0 4px;font-size:.95rem}
+label small{font-weight:400;color:var(--mute)}
+input,select{width:100%;font-size:1.05rem;padding:10px;border:1px solid #ccc;border-radius:8px;background:#fffdf5}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result{background:var(--light);border-radius:12px;padding:16px;margin-top:22px}
+.price{font-size:2.2rem;font-weight:800;color:var(--pink)}
+.line{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f3c6d6}
+.line:last-child{border:0}
+.verdict{font-weight:700;margin-top:10px}
+.ok{color:#2e7d32}.bad{color:#c62828}
+.cta{margin-top:26px;padding:16px;border:2px solid var(--pink);border-radius:12px}
+.cta a{display:inline-block;background:var(--pink);color:#fff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:700;margin-top:8px}
+.nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;margin-bottom:6px}.nav a{color:var(--pink)}
+.how{margin-top:26px;font-size:.92rem;color:var(--mute)}
+footer{margin-top:30px;font-size:.8rem;color:#999}
+</style>
+</head>
+<body>
+<main>
+<nav class="nav"><a href="/">Cake price</a> <a href="/cupcake-batch-cost-calculator/">Cupcake batch cost</a> <a href="/hourly-rate-for-bakers/">Your hourly rate</a></nav>
+<h1>Cupcake Batch Cost Calculator</h1>
+<p class="sub">Price a tray of cupcakes, including cases, boxes, waste and your time.</p>
+<label for="cur">Currency symbol</label><input id="cur" value="$" maxlength="4">
+<label for="n">Cupcakes in the batch <small>one tray is 12 or 24</small></label><input id="n" type="number" inputmode="decimal" min="0" step="1" value="24"><label for="batter">Batter cost for the whole batch</label><input id="batter" type="number" inputmode="decimal" min="0" step="0.01" value="9"><label for="frost">Frosting or filling cost for the whole batch</label><input id="frost" type="number" inputmode="decimal" min="0" step="0.01" value="6"><label for="cases">Cost of one paper case</label><input id="cases" type="number" inputmode="decimal" min="0" step="0.01" value="0.05"><label for="box">Cost of one box or bag per order of boxes <small>per box</small></label><input id="box" type="number" inputmode="decimal" min="0" step="0.01" value="0.8"><label for="perbox">Cupcakes per box</label><input id="perbox" type="number" inputmode="decimal" min="0" step="1" value="6"><label for="hrs">Hours for the whole batch <small>bake, cool, frost, pack</small></label><input id="hrs" type="number" inputmode="decimal" min="0" step="0.25" value="2.5"><label for="rate">Your hourly rate</label><input id="rate" type="number" inputmode="decimal" min="0" step="0.5" value="12"><label for="waste">Cupcakes lost or given away <small>burnt, tester</small></label><input id="waste" type="number" inputmode="decimal" min="0" step="1" value="1"><label for="mar">Margin % <small>share of price you keep</small></label><input id="mar" type="number" inputmode="decimal" min="0" step="1" value="40">
+<section class="result" aria-live="polite">
+<div>Price per cupcake</div><div class="price" id="each">-</div>
+<div class="line"><span>Price per box</span><span id="pbox">-</span></div>
+<div class="line"><span>Price per dozen</span><span id="pdoz">-</span></div>
+<div class="line"><span>Real cost per cupcake sold</span><span id="cost">-</span></div>
+<div class="line"><span>Batch takings if all sold</span><span id="rev">-</span></div>
+<div class="line"><span>Batch profit</span><span id="prof">-</span></div>
+<div class="line"><span>Profit per hour worked, all in</span><span id="phr">-</span></div>
+</section>
+<section class="how"><strong>Why cupcakes are priced differently from a cake.</strong> A tray has a fixed set of small costs (a case each, a box for every few) and some of the batch is lost to burnt edges and testers. This page counts those, divides the total across only the cupcakes you actually sell, then rounds each price up to the nearest 0.05. Price = total cost / (1 - margin) / cupcakes sold. The last line shows what you earn per hour once your own time is counted as pay.</section>
+<footer>Estimates only. Nothing you type is saved or sent. Check local food and tax rules for your area.</footer>
+</main>
+<script>
+(function(){var $=function(i){return document.getElementById(i)};
+var ids=["cur","n","batter","frost","cases","box","perbox","hrs","rate","waste","mar"];
+function n(i){var v=parseFloat($(i).value);return isFinite(v)&&v>0?v:0}
+function calc(){var c=$("cur").value||"",N=n("n"),sold=Math.max(N-n("waste"),0);
+ var boxes=n("perbox")>0?Math.ceil(sold/n("perbox")):0;
+ var cost=n("batter")+n("frost")+n("cases")*N+n("box")*boxes+n("hrs")*n("rate");
+ var m=Math.min(n("mar"),90)/100,price=sold>0?cost/(1-m)/sold:0;
+ var each=Math.ceil(price*20)/20; /* round up to 0.05 */
+ var rev=each*sold,prof=rev-cost+n("hrs")*n("rate");
+ var f=function(x){return c+x.toFixed(2)};
+ $("each").textContent=sold>0?f(each):"-";
+ $("pbox").textContent=sold>0?f(each*n("perbox")):"-";
+ $("pdoz").textContent=sold>0?f(each*12):"-";
+ $("cost").textContent=sold>0?f(cost/sold):"-";
+ $("rev").textContent=f(rev);
+ $("prof").textContent=f(rev-cost);
+ $("phr").textContent=n("hrs")>0?f(prof/n("hrs")):"-";}
+ids.forEach(function(i){$(i).addEventListener("input",calc)});calc();})();
+</script>
+</body>
+</html>
