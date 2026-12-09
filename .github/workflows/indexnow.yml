@@ -1,0 +1,45 @@
+name: IndexNow ping
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.html', 'sitemap.xml']
+  schedule:
+    - cron: '17 6 * * 1'   # weekly health check
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Health check (weekly run only)
+        if: github.event_name == 'schedule'
+        run: |
+          for u in / /cupcake-batch-cost-calculator/ /hourly-rate-for-bakers/; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://cake-price-tools.pages.dev$u")
+            echo "$u $code"
+            [ "$code" = "200" ] || exit 1
+          done
+      - name: Ping IndexNow for changed pages
+        if: github.event_name != 'schedule'
+        run: |
+          set -e
+          if [ "${{ github.event_name }}" = "push" ]; then
+            files=$(git diff --name-only HEAD~1 HEAD -- '*.html' || true)
+          else
+            files=$(git ls-files '*.html')
+          fi
+          [ -n "$files" ] || { echo "No changed pages"; exit 0; }
+          urls=""
+          for f in $files; do
+            p="/${f%index.html}"
+            urls="$urls\"https://cake-price-tools.pages.dev$p\","
+          done
+          urls="${urls%,}"
+          body="{\"host\":\"cake-price-tools.pages.dev\",\"key\":\"78aacfe6d4e259cf0eb40f3d33e52bd2\",\"keyLocation\":\"https://cake-price-tools.pages.dev/78aacfe6d4e259cf0eb40f3d33e52bd2.txt\",\"urlList\":[$urls]}"
+          echo "$body"
+          # one POST, no retry loop; a non-2xx stops the job
+          curl -sS -o /dev/null -w 'IndexNow HTTP %{http_code}\n' --fail-with-body -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$body"
