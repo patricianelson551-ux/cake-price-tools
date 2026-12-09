@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cake-price-tools.pages.dev/sitemap.xml
